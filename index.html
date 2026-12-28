@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>体育课登分台 · 在线演示</title>
+  <link rel="stylesheet" href="office.css">
+  <script src="examples.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="browser.js" defer></script>
+  <script src="import-xlsx.js" defer></script>
+  <script src="export-xlsx.js" defer></script>
+  <script src="office.js" defer></script>
+  <script src="import.js" defer></script>
+  <script src="teacher.js" defer></script>
+</head>
+<body class="web">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">体</span><div>体育课登分台<small>网页演示版</small></div></div>
+    <div id="course-switcher"></div>
+    <nav aria-label="工作台">
+      <button data-view="review">成绩核对</button>
+      <button data-view="scoresheet">导入登分表</button>
+      <button data-view="classes">班级名单</button>
+      <button data-view="rules">评分规则</button>
+      <button data-view="transfer">设备与导出</button>
+      <button data-view="assistant">教师助手</button>
+    </nav>
+    <a class="field-link" href="field.html" target="_blank" rel="noopener">现场录分 ↗</a>
+  </aside>
+  <main>
+    <div class="demo-info">
+      <strong>在线演示</strong>
+      <span>仅保存在当前浏览器，请使用虚构数据。</span>
+      <button type="button" id="reset-demo" title="清除当前浏览器的演示数据并还原示例">↺ 恢复演示</button>
+    </div>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <div id="changed" class="card" hidden>其他页面刚更新了记录。<button class="button small" data-action="refresh">重新载入本课</button></div>
+    <div id="content"><section class="card">正在载入演示课程…</section></div>
+  </main>
+</body>
+</html>

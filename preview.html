@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>现场录分试用 · 体育课登分台</title>
+  <link rel="stylesheet" href="office.css">
+  <style>
+    body { display:flex; flex-direction:column; align-items:center; gap:18px; padding:16px; }
+    header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; justify-content:space-between;
+             width:min(940px,100%); background:white; border:1px solid var(--line); padding:16px 22px; border-radius:16px; }
+    h1 { font-size:20px; margin:0; }
+    .hint { margin:4px 0 0; }
+    .button[aria-pressed=true],.button[aria-pressed=true]:hover { color:white; background:var(--accent); }
+    #network[aria-pressed=true] { background:#974512; }
+    iframe { width:min(413px,100%); height:clamp(580px,calc(100dvh - 152px),872px);
+             border:10px solid #20323a; border-radius:30px; background:#eaf0f9;
+             box-shadow:0 12px 32px #1e3c3818; }
+    iframe.wide { width:min(854px,100%); height:clamp(600px,calc(100dvh - 152px),1132px); }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>现场录分试用</h1>
+      <p class="hint">浏览器模拟屏幕尺寸。试录会同步到本浏览器的登分台。</p>
+    </div>
+    <div class="actions">
+      <button class="button small" aria-pressed="true" id="phone">手机</button>
+      <button class="button small" aria-pressed="false" id="tablet">平板</button>
+      <button class="button small" aria-pressed="false" id="network" disabled>模拟断网</button>
+    </div>
+  </header>
+  <iframe title="现场录分"></iframe>
+  <script src="preview.js"></script>
+</body>
+</html>

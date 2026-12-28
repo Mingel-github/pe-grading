@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf0f9">
+  <title>体育登分 · 现场录入</title>
+  <style>
+    :root {
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #17243b;
+      background: #eaf0f9;
+      line-height: 1.55;
+      --ink: #17243b;
+      --muted: #4c607e;
+      --line: #d7e1ef;
+      --blue: #184dbd;
+      --blue-dark: #133b94;
+      --blue-light: #edf4ff;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 290px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.75rem, 3.2vw, 2.45rem); letter-spacing: -.045em; }
+    h2 { font-size: 1.13rem; }
+    input, select, button { font: inherit; }
+    button, select { cursor: pointer; }
+    :focus-visible { outline: 3px solid #3a75d9; outline-offset: 3px; }
+
+    .shell { max-width: 1120px; margin: auto; padding: 28px clamp(14px, 4vw, 36px) 36px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .top p { color: var(--muted); margin-top: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .button {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      min-height: 46px;
+      padding: 9px 16px;
+      font-weight: 650;
+      background: var(--blue);
+      color: var(--white);
+      white-space: normal;
+    }
+    .button:hover { background: var(--blue-dark); }
+    .button.secondary { color: var(--blue-dark); background: var(--white); border-color: var(--line); }
+    .button.secondary:hover { background: var(--blue-light); border-color: #9ab8e6; }
+    .button:disabled { opacity: .48; cursor: default; }
+
+    .banner {
+      color: var(--muted);
+      min-height: 1.55em;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+    .banner.warning {
+      border: 1px solid #e8bc78;
+      border-radius: 10px;
+      background: #fff6e4;
+      color: #704701;
+      padding: 8px 12px;
+    }
+    .surface {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 7px 22px #244a7f0a;
+    }
+    .empty { max-width: 36rem; padding: 28px; }
+    .empty p { margin: 8px 0 14px; color: var(--muted); }
+    .selectors {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .selectors label { min-width: 0; }
+    .selectors select { text-overflow: ellipsis; }
+    .notes { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
+    .notes summary { cursor: pointer; font-weight: 650; }
+    .notes p { margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sync-bar { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+    #syncState { color: #126242; }
+    #syncState.warning { color: #704701; }
+    .conflict .actions { margin-top: 10px; }
+    .conflict .button { min-height: 42px; }
+    .student .result.waiting { color: #8b4e14; }
+    .status-line { font-size: .9rem; }
+    .status-line:empty { display: none; }
+    label { display: block; font-weight: 650; }
+    select, input[type="search"], input[type="number"] {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 9px;
+      border: 1px solid #bccde4;
+      background: var(--white);
+      color: var(--ink);
+      padding: 8px 10px;
+    }
+    label > select, label > input { margin-top: 4px; }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(205px, 1fr) minmax(325px, 1.65fr);
+      align-items: start;
+      gap: 12px;
+    }
+    .roster-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+    .progress { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .88rem; }
+    .roster { display: grid; gap: 4px; margin-top: 9px; max-height: 430px; overflow: auto; padding: 4px; }
+    .student {
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      color: var(--ink);
+      border-radius: 8px;
+      background: #f6f8fc;
+      padding: 7px 9px;
+      text-align: left;
+      min-height: 46px;
+      overflow-wrap: anywhere;
+    }
+    .student:hover { background: var(--blue-light); }
+    .student[aria-current="true"] { border-color: #8cafea; background: var(--blue-light); }
+    .student strong { display: block; }
+    .student small, .muted { color: var(--muted); }
+    .student .result { flex-shrink: 0; max-width: 45%; font-size: .83rem; color: var(--muted); }
+    .student .result.done { color: #126242; }
+
+    .entry { min-width: 0; }
+    .entry-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 15px; }
+    .entry-title h2 { font-size: clamp(1.3rem, 3.5vw, 1.65rem); overflow-wrap: anywhere; }
+    .entry-summary {
+      font-size: .85rem;
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      text-align: right;
+      border-radius: 7px;
+      padding: 4px 8px;
+      min-width: max-content;
+    }
+    fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+    legend { margin-bottom: 5px; font-weight: 650; padding: 0; }
+    .statuses { display: flex; flex-wrap: wrap; gap: 6px; }
+    .statuses label {
+      display: flex; align-items: center; gap: 5px;
+      min-height: 44px; padding: 6px 9px; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 8px; font-weight: 500;
+    }
+    .statuses label:has(input:checked) { background: var(--blue-light); border-color: #9ab8e6; color: var(--blue-dark); }
+    .statuses input { margin: 0; accent-color: var(--blue); }
+    .inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .inputs input { font-size: 1.35rem; min-height: 58px; font-variant-numeric: tabular-nums; }
+    .hint { margin-top: 5px; color: var(--muted); font-size: .87rem; }
+    .entry-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+    .entry-message { color: #126242; min-height: 1.55em; margin-top: 8px; overflow-wrap: anywhere; }
+    .entry-message.error { color: #9a2c20; }
+    @media (max-width: 685px) {
+      .shell { padding-top: 16px; }
+      .surface { padding: 13px; }
+      .selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .selectors label:first-child { grid-column: 1 / -1; }
+      .workspace { grid-template-columns: 1fr; }
+      .entry { grid-row: 1; }
+      .roster { max-height: 235px; }
+      .top p { font-size: .9rem; }
+    }
+    @media (max-width: 355px) {
+      .entry-actions > button { flex: 1 1 100%; }
+      .selectors { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div>
+        <h1>体育课 · 现场录入</h1>
+        <p id="subtitle">依次选择课程、项目和班级，登记原始成绩。</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="button" id="syncNow" hidden>刷新同步</button>
+        <button type="button" class="button secondary" id="switchMode" hidden>文件录入</button>
+        <button type="button" class="button secondary" id="openKit">打开名单包</button>
+        <button type="button" class="button secondary" id="exportRecords" disabled>导出记录</button>
+        <button type="button" class="button secondary" id="exportOld" hidden>导出旧记录</button>
+        <input type="file" id="kitFile" accept=".json,application/json" hidden>
+      </div>
+    </header>
+    <div class="sync-bar">
+      <p class="banner status-line" id="syncState" role="status"></p>
+      <p class="banner status-line" id="storageStatus" role="status"></p>
+    </div>
+    <section id="conflict" class="banner warning conflict" hidden>
+      <p id="conflictMessage"></p>
+      <div class="actions">
+        <button class="button" type="button" id="keepLocal">使用本机记录</button>
+        <button class="button secondary" type="button" id="keepRemote">采用电脑记录</button>
+      </div>
+    </section>
+    <p class="banner warning" id="fileStatus" role="status" hidden></p>
+
+    <section class="surface empty" id="empty">
+      <h2 id="emptyTitle">先导入名单包</h2>
+      <p id="emptyText">从电脑端下载名单包，传到这台设备。导入后即可选择项目和班级。</p>
+      <button type="button" class="button" id="emptyOpen">选择名单包</button>
+    </section>
+
+    <section id="mainPanel" hidden aria-label="登记区">
+      <div class="surface selectors">
+        <label>课程<select id="courseSelect"></select></label>
+        <label>考核项目<select id="itemSelect"></select></label>
+        <label>班级<select id="classSelect"></select></label>
+        <details class="notes" id="classNotes" hidden><summary>查看登分表说明</summary><p id="notesText"></p></details>
+      </div>
+      <div class="workspace">
+        <section class="surface" aria-labelledby="rosterHeading">
+          <div class="roster-title">
+            <h2 id="rosterHeading">学生名单</h2>
+            <span class="progress" id="progress"></span>
+          </div>
+          <input id="studentSearch" type="search" aria-label="搜索姓名或学号" placeholder="搜索姓名或学号" autocomplete="off">
+          <div class="roster" id="roster"></div>
+        </section>
+        <section class="surface entry" aria-labelledby="studentName">
+          <div class="entry-title">
+            <div>
+              <h2 id="studentName"></h2>
+              <p class="muted" id="studentId"></p>
+            </div>
+            <span id="entrySummary" class="entry-summary"></span>
+          </div>
+          <form id="entryForm" novalidate>
+            <fieldset>
+              <legend>登记结果</legend>
+              <div class="statuses">
+                <label><input type="radio" name="status" value="entered" checked>有成绩</label>
+                <label><input type="radio" name="status" value="absent">缺考</label>
+                <label><input type="radio" name="status" value="makeup">待补测</label>
+                <label><input type="radio" name="status" value="exempt">免测</label>
+              </div>
+            </fieldset>
+            <div id="numberFields">
+              <div class="inputs">
+                <label><span id="valueLabel">原始成绩</span><input id="value" type="number" min="0" inputmode="decimal" autocomplete="off"></label>
+                <label id="secondsLabel" hidden>秒<input id="seconds" type="number" min="0" max="59" step="1" inputmode="numeric" autocomplete="off"></label>
+              </div>
+              <p class="hint" id="hint"></p>
+            </div>
+            <div class="entry-actions">
+              <button type="submit" class="button" id="saveNext">保存并下一位</button>
+              <button type="submit" class="button secondary" id="saveOnly">保存</button>
+            </div>
+            <p class="entry-message" id="entryMessage" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="examples.js"></script>
+  <script src="engine.js"></script>
+  <script src="browser.js"></script>
+  <script src="field.js"></script>
+</body>
+</html>
